@@ -1,0 +1,14 @@
+import pandas as pd
+
+df = pd.read_csv("final_dataset.csv")
+
+
+data = {
+    'countries_origin': ['United States']}
+
+# filter dataframe
+# display(data.loc[(data['Salary']>=100000) & (data['Age']< 40) & (data['JOB'].str.startswith('D')),
+ #                   ['Name','JOB']])
+
+
+newdf = df.filter(items=["name", "age"])

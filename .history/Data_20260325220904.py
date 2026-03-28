@@ -1,0 +1,27 @@
+import pandas as pd
+
+# load without the weird characters and symbols
+df = pd.read_csv("final_dataset.csv", encoding='latin1')
+
+# clean numeric columns. remove $ and commas
+for col in ['gross_worldwide', 'budget']:
+    df[col] = (
+        df[col].astype(str)                      # make sure it's string
+        .str.replace(r'[^0-9.]', '', regex=True) # remove $ , etc
+    )
+    df[col] = pd.to_numeric(df[col], errors='coerce')  # convert to numbers
+
+# Filter rows
+df_filtered = df.loc[
+    (df['countries_origin'].str.contains('United States', na=False)) & # only US films
+    (df['rating'] >= 7) &     # with a rating of 7 or higher to be be considered high-rated
+    (df['gross_worldwide'] >= 2 * df['budget']),  # gross at least twice the budget
+    ['countries_origin', 'title', 'rating', 'budget', 'gross_worldwide']
+]
+
+df_filtered = df.sort_values(by='Date', ascending=False)
+
+print(df_filtered)
+
+# save to a seperate CSV
+df_filtered.to_csv('final_dataset_filtered.csv', index=False)
