@@ -1,20 +1,28 @@
 import pandas as pd
-
+import re
 
 # convert unicode to latin1 if there are special symbols in movie titles
 df = pd.read_csv("IMDb_dataset.csv", encoding='latin1')
 
-# function to clean earnings to remove , and  $
+# function to clean earnings to remove commas, currency symbols, and '(estimated)'
 def clean_money(value):
     value = str(value)
-    value = value.replace('$', '')
-    value = value.replace(',', '')
-    # If the cell is empty or has text, return 0
+    
+    # remove "(estimated)" text
+    value = value.replace('(estimated)', '')
+    
+    # remove everything except digits, decimal points, and minus signs
+    value = re.sub(r'[^\d\.\-]', '', value)
+    
+    # if empty after cleaning, return 0
+    if value == '' or value == 'nan' or value == 'NaN':
+        return 0.0
+    
     try:
         return float(value)
     except:
         return 0.0
-
+    
 # a loop to apply the clean_money function to every row
 df['gross_worldwide'] = df['gross_worldwide'].apply(clean_money)
 df['budget'] = df['budget'].apply(clean_money)
@@ -22,12 +30,11 @@ df['budget'] = df['budget'].apply(clean_money)
 
 # convert the date column to a format python understands
 df['release_date'] = pd.to_datetime(df['release_date'], errors='coerce')
-# Extract just the year so we can group things later
+# extract just the year so we can group things later
 df['year'] = df['release_date'].dt.year
 
 
-# A column to say 'True' if it's a US movie and 'False' if it isn't
-# making a  'is_us' column by checking the string in 'countries_origin'
+# making a 'is_us' column by checking the string in 'countries_origin'
 df['is_us'] = df['countries_origin'].str.contains('United States', na=False)
 
 
