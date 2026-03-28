@@ -7,17 +7,13 @@ df = pd.read_csv("IMDb_dataset.csv", encoding='latin1')
 # function to clean earnings to remove commas, currency symbols, and '(estimated)'
 def clean_money(value):
     value = str(value)
-    
     # remove "(estimated)" text
     value = value.replace('(estimated)', '')
-    
     # remove everything except digits, decimal points, and minus signs
-    value = re.sub(r'[^\d\.\-]', '', value)
-    
+    value = re.sub(r'[^\d\.\-]', '', va lue)
     # if empty after cleaning, return 0
     if value == '' or value == 'nan' or value == 'NaN':
         return 0.0
-    
     try:
         return float(value)
     except:
